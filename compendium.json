@@ -1,0 +1,116 @@
+[
+  {
+    "id": "tagave",
+    "title": "tagave",
+    "text": "One library for vinyl, CDs and files. Match pressings, fix tags and stream albums.",
+    "url": "https://tagave.app"
+  },
+  {
+    "id": "albly",
+    "title": "Albly",
+    "text": "Rank albums, write liner notes and share the whole collection with one link.",
+    "url": "https://albly.com"
+  },
+  {
+    "id": "aggregato",
+    "title": "Aggregato",
+    "text": "Compare critics’ scores for an album, then go straight to the reviews behind them.",
+    "url": "https://github.com/oytuneyucel/review-gatherer-bot"
+  },
+  {
+    "id": "connections",
+    "title": "Music Connections",
+    "text": "An open protocol for exchanging album data between music apps with each listener’s permission.",
+    "url": "https://github.com/xooxoxxo/music-connections"
+  },
+  {
+    "id": "hook",
+    "title": "Hook",
+    "text": "Answer coding agents from the Mac menu bar. Each decision goes back to the session that asked.",
+    "url": "https://github.com/xooxoxxo/hook"
+  },
+  {
+    "id": "pond",
+    "title": "Pond",
+    "text": "A private inbox for Hook that runs on your server. Reply to coding agents from Telegram.",
+    "url": "https://github.com/xooxoxxo/pond"
+  },
+  {
+    "id": "leasekey",
+    "title": "Leasekey",
+    "text": "Approve SSH access from your phone. Decide which server an agent can use and for how long.",
+    "url": "https://leasekey.app"
+  },
+  {
+    "id": "strongsuit",
+    "title": "strongsuit",
+    "text": "Switch Claude Code’s skills, tools and rules together with one command.",
+    "url": "https://github.com/xooxoxxo/strongsuit"
+  },
+  {
+    "id": "bukmark",
+    "title": "bukmark",
+    "text": "Save bookmarks on your own server. Search inside pages and sort links in batches with AI.",
+    "url": "https://bukmark.it"
+  },
+  {
+    "id": "catalog",
+    "title": "Catalog",
+    "text": "See what’s installed on a Mac, where it came from and which apps need a security update.",
+    "url": "https://getcatalog.app"
+  },
+  {
+    "id": "collective",
+    "title": "collective",
+    "text": "Find a developer command offline. Practice it in short drills until you can type it from memory.",
+    "url": "https://github.com/xooxoxxo/collective"
+  },
+  {
+    "id": "kryptometer",
+    "title": "Kryptometer",
+    "text": "Build a live Binance watchlist and compare prices, trading volume and the day’s biggest moves.",
+    "url": "https://kryptometer.com/"
+  },
+  {
+    "id": "retro",
+    "title": "Retro",
+    "text": "Follow the Moon and five planets through a pixel sky. Check retrogrades on any date.",
+    "url": "https://retro.xo.vision"
+  },
+  {
+    "id": "y2007",
+    "title": "2007 · Northwestern",
+    "text": "Computer science and a music technology minor at Northwestern University in Evanston, Illinois.",
+    "url": "https://oytunemreyucel.com/#y2007"
+  },
+  {
+    "id": "y2011",
+    "title": "2011 · Istanbul",
+    "text": "From SAP interfaces to taxi dispatch at BiTaksi, accounting at Paraşüt and a founding developer role at Mempera.",
+    "url": "https://oytunemreyucel.com/#y2011"
+  },
+  {
+    "id": "y2016",
+    "title": "2016 · Remote",
+    "text": "Front-end lead at San Francisco’s Mason Finance from Istanbul in 2017–19. Technical solution architect at Pointr across EMEA.",
+    "url": "https://oytunemreyucel.com/#y2016"
+  },
+  {
+    "id": "y2019",
+    "title": "2019 · Six apps",
+    "text": "Led front-end development for six apps at Cherry and helped build FinalCheck’s background check system.",
+    "url": "https://oytunemreyucel.com/#y2019"
+  },
+  {
+    "id": "y2021",
+    "title": "2021 · Journey",
+    "text": "Rebuilt Journey between beta and launch, working remotely with the New York team. Product Hunt’s number one product of the day in 2022.",
+    "url": "https://oytunemreyucel.com/#y2021"
+  },
+  {
+    "id": "y2024",
+    "title": "2024 · Amsterdam",
+    "text": "Director and developer at Jovian, then software engineer at Insify from 2025, building SmartGuide for insurance applications.",
+    "url": "https://oytunemreyucel.com/#y2024"
+  }
+]

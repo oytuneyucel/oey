@@ -1,9 +1,23 @@
 {
   "name": "oey",
-  "version": "0.0.2",
-  "author": "Oytun Emre Yucel <oytuneyucel@gmail.com>",
-  "license": "MIT",
-  "description": "An Adventureless Text Adventure",
+  "version": "0.1.0",
+  "description": "Oytun’s interactive terminal portfolio. Search projects, explore the timeline and play Loose Equality.",
+  "main": "game.js",
+  "bin": {
+    "oey": "bin/oey.js"
+  },
+  "files": [
+    "bin/",
+    "game.js",
+    "compendium.json"
+  ],
+  "scripts": {
+    "start": "node bin/oey.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/oytuneyucel/oey.git"
@@ -11,21 +25,12 @@
   "keywords": [
     "oytun",
     "oytuneyucel",
-    "oey"
+    "oey",
+    "cli",
+    "portfolio",
+    "terminal"
   ],
-  "bin": {
-    "oey": "bin/oey.js"
-  },
-  "homepage": "https://github.com/oytuneyucel",
-  "dependencies": {
-    "chalk": "^4.1.0",
-    "inquirer": "^7.3.2",
-    "open": "^7.0.4",
-    "word-wrap": "^1.2.3"
-  },
-  "main": "bin/oey.js",
-  "devDependencies": {},
-  "scripts": {
-    "test": "echo \"no test specified yet\""
-  }
+  "author": "Oytun Emre Yücel <oytun@xo.vision>",
+  "license": "MIT",
+  "homepage": "https://oytunemreyucel.com/#oey"
 }
