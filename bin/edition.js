@@ -12,78 +12,7 @@ const logo = [
   "                ▀██▀ ",
 ];
 
-const illustrations = {
-  tagave: [
-    "  ╭───────╮   ",
-    " ╱  ╭───╮  ╲  ",
-    "│  (  ●  )  │ ",
-    " ╲  ╰───╯  ╱  ",
-    "  ╰───────╯   ",
-  ],
-  albly: [
-    "  ┌───┐       ",
-    "  │ ♫ └────┐  ",
-    "  │ ▒▒▒▒▒▒ │  ",
-    "  └────────┘  ",
-  ],
-  aggregato: [
-    "  ★ ★ ★ ★ ☆  ",
-    "  ─────────   ",
-    "  ──────      ",
-    "  ─────────   ",
-  ],
-  connections: [
-    "  ╭───╮       ",
-    "  │   ╰─╮     ",
-    "  ╰─┼───╯ │   ",
-    "    ╰─────╯   ",
-  ],
-  hook: [
-    "  ╭─────────╮ ",
-    "  │ ◉  ───  │ ",
-    "  ╰──╮ ╭────╯ ",
-    "     ╰─╯      ",
-  ],
-  pond: [
-    "     ·  ◌     ",
-    "  ·    ●   ·  ",
-    "  ╭───────╮   ",
-    "  ╰───────╯   ",
-  ],
-  leasekey: [
-    "    ╭───╮     ",
-    "   ╭┴───┴╮    ",
-    "   │  ◆  │    ",
-    "   ╰─────╯    ",
-  ],
-  strongsuit: ["     ◇  ◇     ", "   ◇  ■  ◇    ", "     ◇  ◇     "],
-  bukmark: [
-    "   ┌─────┐    ",
-    "   │ ▒▒▒ │    ",
-    "   │  ∧  │    ",
-    "   └─╯ ╰─┘    ",
-  ],
-  catalog: [
-    "   ▓▓  ▒▒     ",
-    "   ▓▓  ▒▒     ",
-    "   ▒▒  ▓▓     ",
-    "   ▒▒  ▓▓     ",
-  ],
-  collective: ["  ┌────────┐  ", "  │ > ▄    │  ", "  └────────┘  "],
-  kryptometer: [
-    "          │   ",
-    "    │  │  █   ",
-    "  │ ▓  █  █   ",
-    "  ▓ │  │  │   ",
-    "  │           ",
-  ],
-  retro: [
-    "       ✦   ·  ",
-    "    ▄▓██▄     ",
-    "  ──▓██▓▒──   ",
-    "  ·  ▀▀▀    ✦ ",
-  ],
-};
+const { illustrations } = require("./scenes");
 
 function initial() {
   return { tab: 0, index: 0, query: null, notice: "" };
@@ -96,7 +25,7 @@ function list(state) {
 function move(state, char, key) {
   const name = key.name;
   if (key.ctrl && ["c", "d"].includes(name)) return "quit";
-  if (key.ctrl || key.meta) return;
+  if (key.ctrl || (key.meta && key.name !== "escape")) return;
   state.notice = "";
   const matches = list(state);
   if (name === "escape") {
@@ -213,9 +142,17 @@ function render(state, columns, rows, color) {
       : width >= 42
         ? "↑↓  Tab  / find  ↵ print  o open  g  q quit"
         : "↑↓  ⇥  /  ↵  g  q quit";
+  const guide =
+    state.radio && !searching
+      ? width >= 70
+        ? "Esc radio   ↑↓ move   Tab section   / find   ↵ print   o open   q quit"
+        : width >= 40
+          ? "Esc radio  ↑↓  Tab  / find  ↵ print  q"
+          : "Esc radio  ↑↓  ⇥  /  ↵  q"
+      : help;
   const footer = [
     dim("─".repeat(width)),
-    dim(fit(state.notice || help, width)),
+    dim(fit(state.notice || guide, width)),
   ];
   const slots = rows - lines.length - footer.length - 1;
   if (!selected) {
@@ -295,8 +232,15 @@ function openWeb(url, done) {
   );
 }
 
-function explore(input, output) {
-  const state = initial();
+function explore(input, output, run = null) {
+  const { command } = require("./dial");
+  const { layout } = require("./press");
+  let browsing = !run;
+  let state = initial();
+  let viewport;
+  let previous = [];
+  let tick = 10;
+  let timer;
   const color = !("NO_COLOR" in process.env);
   return new Promise((resolve, reject) => {
     const wasRaw = input.isRaw;
@@ -304,9 +248,10 @@ function explore(input, output) {
     function done(action, error) {
       if (!active) return;
       active = false;
+      clearTimeout(timer);
       input.removeListener("keypress", keypress);
       input.removeListener("end", stop);
-      output.removeListener("resize", draw);
+      output.removeListener("resize", resize);
       for (const signal of signals) process.removeListener(signal, stop);
       input.setRawMode(Boolean(wasRaw));
       input.pause();
@@ -316,21 +261,104 @@ function explore(input, output) {
     }
     const stop = () => done("quit");
     const signals = ["SIGINT", "SIGTERM", "SIGHUP"];
+    function resize() {
+      previous = [];
+      draw();
+    }
     function draw() {
       if (!active) return;
       try {
-        const frame = render(
-          state,
-          output.columns || 80,
-          Math.min(output.rows || 24, 34),
-          color,
-        );
-        output.write("\x1b[H\x1b[2J" + frame);
+        const w = output.columns || 80;
+        const h = Math.min(output.rows || 24, 34);
+        if (!browsing) viewport = layout(run, w, h, color, tick);
+        const frame = browsing ? render(state, w, h, color) : viewport.text;
+        const next = frame.split("\r\n");
+        // Paint only changed rows. A moving needle never clears the screen.
+        let update = previous.length ? "" : "\x1b[H\x1b[2J";
+        for (let i = 0; i < Math.max(previous.length, next.length); i++) {
+          if (previous[i] !== next[i]) {
+            update += "\x1b[" + (i + 1) + ";1H\x1b[2K" + (next[i] || "");
+          }
+        }
+        if (update) output.write(update);
+        previous = next;
       } catch (error) {
         done("quit", error);
       }
     }
+    function tune() {
+      clearTimeout(timer);
+      if (
+        browsing ||
+        !color ||
+        process.env.OEY_STILL ||
+        output.columns < 78 ||
+        output.rows < 22
+      ) {
+        tick = 10;
+        return draw();
+      }
+      tick = 0;
+      function pulse() {
+        draw();
+        if (active && tick < 10)
+          timer = setTimeout(() => {
+            tick++;
+            pulse();
+          }, 82);
+      }
+      pulse();
+    }
     function keypress(char, key = {}) {
+      if (!active) return;
+      if (key.ctrl && ["c", "d"].includes(key.name)) return stop();
+      if (key.ctrl || (key.meta && key.name !== "escape")) return;
+      if (!browsing) {
+        if (
+          (output.columns < 30 || output.rows < 10) &&
+          !["q", "0"].includes(char) &&
+          key.name !== "escape"
+        )
+          return;
+        const special = [
+          "up",
+          "down",
+          "left",
+          "right",
+          "return",
+          "escape",
+          "pageup",
+          "pagedown",
+        ];
+        const name = special.includes(key.name)
+          ? key.name
+          : (char || "").toLowerCase();
+        const before = run.state;
+        const action = command(run, name, viewport);
+        if (action === "quit") return stop();
+        if (action === "trade") return done("game");
+        if (action === "browse") {
+          state = { ...initial(), radio: true };
+          if (
+            name === "p" &&
+            run.page === "journal" &&
+            run.state.found.length
+          ) {
+            const id = run.state.found.at(-1 - run.entry);
+            state.tab = career.some((item) => item.id === id) ? 1 : 0;
+            state.index = list(state).findIndex((item) => item.id === id);
+          }
+          if (name === "/") state.query = "";
+          if (name === "c") state.tab = 2;
+          browsing = true;
+        }
+        if (browsing || run.state !== before) return tune();
+        return draw();
+      }
+      if (run && key.name === "escape" && state.query === null) {
+        browsing = false;
+        return draw();
+      }
       const action = move(state, char, key);
       if (action === "open") {
         const { url } = list(state)[state.index];
@@ -349,9 +377,9 @@ function explore(input, output) {
     for (const signal of signals) process.once(signal, stop);
     input.once("end", stop);
     input.on("keypress", keypress);
-    output.on("resize", draw);
+    output.on("resize", resize);
     input.resume();
-    draw();
+    tune();
   });
 }
 

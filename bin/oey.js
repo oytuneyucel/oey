@@ -20,7 +20,10 @@ const HELP = `oey ${version} · Oytun Emre Yücel
 
 Usage: oey [command] [--json]
 
-  (none)         Browse the terminal edition. Print contact details in a pipe.
+  (none)         Play Side B in a terminal. Print contacts in a pipe.
+  adventure      Start Side B, including with numbered input in a pipe
+  resume <code>  Return to a broadcast, e.g. oey resume B1-12
+  browse         Go straight to the portfolio
   projects       All 13 projects
   career         Six chapters, starting at Northwestern
   contact        Email and links
@@ -31,7 +34,10 @@ Usage: oey [command] [--json]
   --help         Show this help
   --version      Show the version
 
-Browse with the arrow keys. Press / to search, Enter to print the
+On air, choose with arrows and Enter or a number. Press m for your map,
+j for discoveries, p for the portfolio, ? for help or q to leave.
+
+In the portfolio, browse with the arrow keys. Press / to search, Enter to print the
 selection, o to open its web page, g to play or q to leave.
 `;
 
@@ -361,6 +367,79 @@ async function play(input, output, direct = false) {
   ui.say(`"You'll be back." The stranger pockets the key.`);
 }
 
+// No cursor control or escape sequences in the transcript. Each line is a
+// complete turn, including the last one if stdin ends without a newline.
+async function transcript(input, output, run) {
+  const { command, notes } = require("./dial");
+  const { view } = require("./voyage");
+  const { meters, newFind } = require("./press");
+  const lines = readline.createInterface({
+    input,
+    crlfDelay: Infinity,
+    terminal: false,
+  });
+  const print = (text) => output.write(text + "\n");
+  function draw() {
+    if (run.page !== "story") {
+      const note = notes(run);
+      print([note.title, ...note.lines, "Enter to return"].join("\n"));
+      return;
+    }
+    const scene = view(run.state);
+    print(
+      [
+        "",
+        scene.title,
+        scene.speaker,
+        meters(scene),
+        scene.body,
+        scene.changes
+          .filter((change) => !change.startsWith("Found "))
+          .join(" · "),
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    );
+    const found = newFind(scene);
+    if (found) print(found.url);
+    scene.options.forEach(({ label, hint }, index) =>
+      print(index + 1 + ") " + label + " — " + hint),
+    );
+    if (scene.ending) print(scene.next + "\nr  Start another night");
+    print(
+      "m Map   j Finds   u Undo   p Portfolio   c Contact   ? Help   q Quit",
+    );
+  }
+  try {
+    print(
+      "SIDE B   /   The Last Broadcast   ·   " +
+        NAME +
+        "\nType a number and press Enter.",
+    );
+    draw();
+    for await (const line of lines) {
+      const key = line.trim().toLowerCase() || "return";
+      const action = command(run, key);
+      if (action === "quit") break;
+      if (action === "trade") return { action: "game" };
+      if (action === "browse") {
+        print(
+          key === "c"
+            ? contactCard()
+            : sections
+                .flatMap((s) => s.items)
+                .map(plainEntry)
+                .join("\n"),
+        );
+      }
+      draw();
+    }
+  } finally {
+    lines.close();
+  }
+  return { action: "quit" };
+}
+
 /* Entry point */
 
 // io is process, or anything with the same stdin, stdout and stderr.
@@ -374,16 +453,39 @@ async function main(args, io) {
     return 1;
   };
 
-  if (!command && !json && terminal) {
-    if (
-      typeof io.stdin.setRawMode !== "function" ||
-      process.env.TERM === "dumb"
-    ) {
-      await play(io.stdin, io.stdout);
+  const raw =
+    terminal &&
+    typeof io.stdin.setRawMode === "function" &&
+    process.env.TERM !== "dumb";
+  const adventure = ["adventure", "rpg", "side-b", "resume"].includes(name);
+  if ((!command && !json && terminal) || adventure || name === "browse") {
+    if (json || terms.length !== (name === "resume" ? 1 : 0)) {
+      return fail(
+        name === "resume"
+          ? "Use oey resume <code>."
+          : "Use oey " + name + " by itself.",
+      );
+    }
+    if (!raw && name === "browse") {
+      for (const section of sections)
+        io.stdout.write(section.items.map(plainEntry).join("\n"));
       return 0;
     }
-    const { action, selected } = await explore(io.stdin, io.stdout);
+    const { create, codeFor } = require("./dial");
+    let run;
+    if (name !== "browse") {
+      try {
+        run = create(terms[0]);
+      } catch (error) {
+        return fail(error.message);
+      }
+    }
+    const { action, selected } = raw
+      ? await explore(io.stdin, io.stdout, run)
+      : await transcript(io.stdin, io.stdout, run);
     if (action === "print") io.stdout.write(plainEntry(selected));
+    if (run?.path)
+      io.stdout.write("Back on air   npx oey resume " + codeFor(run) + "\n");
     if (action === "game") await play(io.stdin, io.stdout, true);
     return 0;
   }

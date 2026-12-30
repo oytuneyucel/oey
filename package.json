@@ -1,7 +1,7 @@
 {
   "name": "oey",
-  "version": "0.1.0",
-  "description": "Oytun’s interactive terminal portfolio. Search projects, explore the timeline and play Loose Equality.",
+  "version": "0.2.0",
+  "description": "Side B, a pirate radio RPG and interactive portfolio by Oytun Emre Yücel.",
   "main": "game.js",
   "bin": {
     "oey": "bin/oey.js"
@@ -28,7 +28,9 @@
     "oey",
     "cli",
     "portfolio",
-    "terminal"
+    "terminal",
+    "rpg",
+    "interactive-fiction"
   ],
   "author": "Oytun Emre Yücel <oytun@xo.vision>",
   "license": "MIT",
